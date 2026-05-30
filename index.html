@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SportsEquip Pro | Inventory Dashboard</title>
+  <!-- Tailwind CSS CDN (v3) + FontAwesome Icons for clean UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Override default Tailwind to match modern enterprise subtlety -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* custom overrides & smooth transitions for sidebar collapse, modals */
+    body {
+      background: #f5f7fc;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+    }
+    /* smooth sidebar collapse transition */
+    .sidebar-transition {
+      transition: width 0.25s ease-in-out, opacity 0.2s ease;
+    }
+    .card-hover {
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 20px -12px rgba(0, 0, 0, 0.12);
+    }
+    /* custom scrollbar for tables */
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #eef2f6;
+      border-radius: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 8px;
+    }
+    /* modal backdrop animation */
+    .modal-backdrop {
+      transition: opacity 0.2s ease;
+    }
+    /* ensure table rows have smooth delete/update feedback */
+    .action-btn {
+      transition: all 0.15s;
+    }
+    .status-badge {
+      transition: all 0.1s;
+    }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- MAIN APP WRAPPER (Grid / Flex hybrid for responsiveness) -->
+  <div class="flex flex-col min-h-screen lg:flex-row">
+    
+    <!-- ================= SIDEBAR (collapsible) ================= -->
+    <aside id="sidebar" class="sidebar-transition w-64 lg:w-64 bg-white shadow-lg border-r border-gray-200 flex-shrink-0 fixed lg:relative z-20 h-full lg:h-auto transition-all duration-300 -translate-x-full lg:translate-x-0" style="width: 260px;">
+      <div class="flex flex-col h-full">
+        <!-- Branding Area -->
+        <div class="px-6 py-6 border-b border-gray-100 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <i class="fas fa-futbol text-indigo-600 text-xl"></i>
+            <span class="font-bold text-gray-800 text-lg tracking-tight">SportsEquip<span class="text-indigo-600">Pro</span></span>
+          </div>
+          <button id="closeSidebarBtn" class="lg:hidden text-gray-400 hover:text-gray-600">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <!-- Navigation Items -->
+        <nav class="flex-1 px-4 py-6 space-y-1">
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-indigo-50 text-indigo-700 font-medium">
+            <i class="fas fa-tachometer-alt w-5"></i> <span>Dashboard</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 transition">
+            <i class="fas fa-boxes w-5"></i> <span>Inventory</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 transition">
+            <i class="fas fa-chart-line w-5"></i> <span>Analytics</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-600 hover:bg-gray-50 transition">
+            <i class="fas fa-cog w-5"></i> <span>Settings</span>
+          </a>
+        </nav>
+        <div class="p-4 border-t border-gray-100">
+          <div class="text-xs text-gray-400 flex items-center gap-2">
+            <i class="fas fa-database"></i> <span>v2.0 · live data</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile overlay backdrop -->
+    <div id="mobileOverlay" class="fixed inset-0 bg-black/30 z-10 hidden lg:hidden transition-all"></div>
+
+    <!-- ================= MAIN CONTENT AREA ================= -->
+    <main class="flex-1 lg:ml-0 transition-all duration-300 bg-gray-50 min-h-screen">
+      <!-- Top Header with Menu Toggle & Page Title -->
+      <div class="bg-white border-b border-gray-200 sticky top-0 z-10 shadow-sm">
+        <div class="px-4 md:px-6 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <button id="toggleSidebarBtn" class="text-gray-600 hover:text-indigo-600 focus:outline-none text-xl">
+              <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="text-xl font-semibold text-gray-800">Equipment Inventory</h1>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="hidden md:inline text-sm text-gray-500"><i class="far fa-bell"></i></span>
+            <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-semibold text-sm">AD</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 md:p-6 space-y-6">
+        
+        <!-- ================= KPI CARDS (dynamic from state) ================= -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="kpiContainer">
+          <!-- KPI cards injected dynamically via JS -->
+        </div>
+
+        <!-- ================= TOOLBAR: Add Product & Filter/Sorting ================= -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-gray-100">
+          <button id="openModalBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg flex items-center gap-2 transition shadow-sm text-sm font-medium">
+            <i class="fas fa-plus-circle"></i> Add New Product
+          </button>
+          <div class="flex flex-wrap gap-3">
+            <div class="relative">
+              <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+              <input type="text" id="filterSearchInput" placeholder="Filter by name or category..." class="pl-9 pr-3 py-2 border border-gray-300 rounded-lg w-64 text-sm focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <select id="categoryFilterSelect" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white focus:ring-indigo-500">
+              <option value="all">All Categories</option>
+              <option value="Football">⚽ Football</option>
+              <option value="Basketball">🏀 Basketball</option>
+              <option value="Running">👟 Running</option>
+              <option value="Tennis">🎾 Tennis</option>
+              <option value="Swimming">🏊 Swimming</option>
+            </select>
+            <select id="sortBySelect" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+              <option value="name">Sort by Name</option>
+              <option value="priceLow">Price: Low to High</option>
+              <option value="priceHigh">Price: High to Low</option>
+              <option value="stock">Stock: Low to High</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- ================= DYNAMIC DATA TABLE (interactive with inline actions) ================= -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+          <div class="overflow-x-auto custom-scroll">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price ($)</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody" class="bg-white divide-y divide-gray-100">
+                <!-- rows injected via JS -->
+              </tbody>
+            </table>
+          </div>
+          <div id="emptyTableMsg" class="text-center py-8 text-gray-400 hidden">No products match your filters.</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODAL: ADD NEW PRODUCT (CRUD Create) ================= -->
+  <div id="productModal" class="fixed inset-0 flex items-center justify-center z-50 invisible opacity-0 transition-all duration-200 backdrop-blur-sm" style="background-color: rgba(0,0,0,0.4);">
+    <div class="bg-white rounded-2xl w-full max-w-md mx-4 shadow-2xl transform transition-all scale-95 p-6">
+      <div class="flex justify-between items-center mb-5">
+        <h3 class="text-xl font-semibold text-gray-800">Add New Equipment</h3>
+        <button id="closeModalBtn" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="productForm">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Product Name *</label>
+            <input type="text" id="productName" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Category *</label>
+            <select id="productCategory" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+              <option value="Football">Football</option>
+              <option value="Basketball">Basketball</option>
+              <option value="Running">Running</option>
+              <option value="Tennis">Tennis</option>
+              <option value="Swimming">Swimming</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Price ($) *</label>
+            <input type="number" step="0.01" id="productPrice" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Stock Quantity *</label>
+            <input type="number" id="productStock" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
+          </div>
+          <div class="pt-3 flex justify-end gap-3">
+            <button type="button" id="cancelModalBtn" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Create Product</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
